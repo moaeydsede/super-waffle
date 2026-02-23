@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  
+<script>
+/* JK hard reset once per version (fix stuck Service Worker / cache on mobile) */
+(async ()=>{
+  try {
+    const V="22";
+    const key="jk_sw_v";
+    const prev=localStorage.getItem(key);
+    if(prev!==V && "serviceWorker" in navigator){
+      localStorage.setItem(key,V);
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r=>r.unregister()));
+      if(window.caches){
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k=>caches.delete(k)));
+      }
+      location.reload();
+    }
+  } catch(e) {}
+})();
+</script>
+<meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <meta name="theme-color" content="#0f1220"/>
+  <title>استيراد 500 موديل | JoodKids</title>
+  <link rel="icon" href="favicon.png" type="image/png"/>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=22"/>
+  <style>
+    body{background:#0f1220;color:#fff}
+    .wrap2{max-width:1100px;margin:0 auto;padding:16px 14px}
+    .panel{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px;box-shadow:0 12px 30px rgba(0,0,0,.35);margin-top:12px}
+    .field{width:100%;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;padding:12px;font-family:inherit;outline:none}
+    .btnRow{display:flex;gap:10px;flex-wrap:wrap}
+    .btn{border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;padding:10px 12px;font-weight:900;cursor:pointer;text-decoration:none}
+    .btnP{border-color:rgba(124,92,255,.45);background:linear-gradient(135deg, rgba(124,92,255,.55), rgba(42,209,255,.25))}
+    .note{color:rgba(255,255,255,.78);font-size:12px;line-height:1.7}
+    .kbd{padding:2px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06)}
+  </style>
+</head>
+<body>
+  <div class="wrap2">
+    <div class="btnRow">
+      <a class="btn" href="index.html">فتح الموقع</a>
+      <a class="btn" href="admin.html">لوحة الإدارة</a>
+    </div>
+
+    <div class="panel">
+      <div style="font-weight:1000;font-size:18px">استيراد CSV (حتى 500 موديل)</div>
+      <div class="note" style="margin-top:8px">
+        الأعمدة: <span class="kbd">code</span>, <span class="kbd">name</span>, <span class="kbd">price</span>, <span class="kbd">sizes</span>, <span class="kbd">tags</span>, <span class="kbd">desc</span>, <span class="kbd">images</span><br/>
+        images: روابط مفصولة بـ <span class="kbd">|</span> (اختياري).<br/>
+        التصنيف: code&lt;1000 أول رقم • code≥1000 أول رقمين.
+      </div>
+
+      <input class="field" type="file" id="csvFile" accept=".csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" style="margin-top:10px"/>
+      <textarea class="field" id="csvText" style="margin-top:10px;min-height:220px" placeholder="أو الصق CSV هنا..."></textarea>
+
+      
+      <div class="btnRow" style="margin-top:12px">
+        <button class="btn btnP" id="loginBtn">تسجيل دخول</button>
+        <button class="btn btnP" id="importBtn" disabled>بدء الاستيراد</button>
+        <button class="btn" id="exportBtn" disabled>تصدير Excel</button>
+        <button class="btn" id="templateBtn">تحميل قالب Excel</button>
+        <a class="btn" href="admin.html">عودة للوحة الإدارة</a>
+      </div>
+
+
+      <div class="note" style="margin-top:10px" id="status">الحالة: بانتظار تسجيل الدخول…</div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js?v=22"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.19.3/dist/xlsx.full.min.js"></script>
+  <script src="import.js?v=22"></script>
+</body>
+</html>
